@@ -351,7 +351,18 @@ Reglas:
 
 ---
 
-## 14. Decisiones futuras
+## 14. Control de carga de batería
+
+- Primero se documenta la opción nativa de LineageOS (**Charging control / Battery protection**); si existe, se configura el límite en 80%.
+- Sin root, Android no permite cortar la carga desde una app. La alternativa segura es una toma inteligente con API HTTP local (Shelly, Tasmota) controlada por `scripts/bateria.sh`.
+- El script lee el porcentaje con `termux-battery-status` (Termux:API), mantiene la batería entre 40% y 80% por defecto, guarda estado para no repetir órdenes y tiene corte opcional por temperatura (`BATERIA_TEMP_MAX`).
+- Requiere instalar Termux:API desde el mismo origen que Termux y `pkg install termux-api`.
+- La alternativa con root (Magisk + Battery Charge Limit/ACC) queda documentada como avanzada y no es la opción por defecto.
+- Guía completa en `docs/bateria.md`.
+
+---
+
+## 15. Decisiones futuras
 
 - Evaluar caché por hash de comprobante para evitar llamadas duplicadas a Gemini.
 - Evaluar respaldo de la base SQLite (no solo del código).

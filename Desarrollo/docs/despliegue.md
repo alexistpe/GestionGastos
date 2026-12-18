@@ -175,6 +175,8 @@ tail -f logs/nohup.log
 
 `bot.log` rota a 1 MB con 3 backups. `nohup.log` conserva la salida cruda por si el arranque falla antes de configurar logging.
 
+Para mantener la batería entre dos porcentajes mientras el teléfono está enchufado, revisá [`bateria.md`](bateria.md). Primero verificá si LineageOS tiene **Control de carga** nativo; si no, la guía incluye un script para una toma inteligente con API local.
+
 ---
 
 ## 8. Respaldo automático

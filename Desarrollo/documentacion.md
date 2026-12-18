@@ -5,7 +5,7 @@
 - **Rama:** `main`
 - **Código:** `Desarrollo/`
 - **Inicio:** 2026-11-20
-- **Estado general:** Instancia 7 en curso; ahorro avanzado y borrado de alertas implementados, pendiente de aprobación (C7)
+- **Estado general:** Instancia 8 en curso; C7 (ahorro) y C8 (batería) pendientes de aprobación
 
 Este documento es la bitácora general del proyecto. Registra cada cambio, decisión, conflicto y proceso relevante. Se organiza por **instancias** y cada instancia cierra con un **checkpoint** que requiere aprobación explícita antes de continuar.
 
@@ -35,6 +35,7 @@ Este documento es la bitácora general del proyecto. Registra cada cambio, decis
 | 5 | Despliegue y operación | C5 | APROBADA |
 | 6 | Despliegue en dispositivo y transferencia | C6 | APROBADA |
 | 7 | Ahorro avanzado, saldo inicial y borrado de alertas | C7 | PENDIENTE DE OK |
+| 8 | Control de carga y cuidado de batería | C8 | PENDIENTE DE OK |
 
 ---
 
@@ -108,6 +109,8 @@ Toda consulta se registra como `CONF-{n}` con las opciones planteadas y la decis
 | DEC-045 | `alerta ahorro monto` limita extracciones y usa la clave `ETIQUETA_AHORRO:{id}` | El límite sobre depósitos no representaba el riesgo de extraer de más |
 | DEC-046 | Agregar `eliminar alerta` y `eliminar alerta ID` con confirmación inline | Permite deshacer o limpiar alertas sin tocar la base manualmente |
 | DEC-047 | El saldo acumulado negativo solo se advierte en el análisis, sin alerta aparte | Decisión del usuario para no sumar otra alerta |
+| DEC-048 | Control de carga vía ajuste nativo de LineageOS o toma inteligente con API local; sin root por defecto | Android sin root no permite cortar la carga desde una app; la toma inteligente es segura y reversible |
+| DEC-049 | Script `bateria.sh` con umbrales 40/80, estado persistente y corte opcional por temperatura | Mantiene la batería en un rango saludable y evita órdenes repetidas |
 
 ---
 
@@ -693,6 +696,75 @@ Cobertura funcional verificada:
 
 ---
 
+# Instancia 8 — Control de carga y cuidado de batería
+
+## Objetivo y alcance
+
+Mantener el teléfono entre un porcentaje mínimo y máximo mientras está enchufado. Primero se documenta la opción nativa de LineageOS; si no está disponible, se implementa un script para controlar una toma inteligente con API local usando Termux:API.
+
+## Bitácora
+
+| ID | Fecha/hora | Tipo | Descripción | Archivos | Verificación | Resultado |
+|---|---|---|---|---|---|---|
+| I8-001 | 2026-11-21 19:20 | agregado | Lógica de lectura de batería, umbrales, estado y control HTTP de toma | `modules/bateria.py` | `pytest tests/test_bateria.py` | 8 pruebas OK |
+| I8-002 | 2026-11-21 19:25 | agregado | Entrypoints `bateria.py` y `bateria.sh` con venv | `scripts/bateria.py`, `scripts/bateria.sh` | `bash -n`; ejecución dry-run | OK |
+| I8-003 | 2026-11-21 19:30 | agregado | Guía de LineageOS, Termux:API, tomas Shelly/Tasmota, cron, diagnóstico y alternativas | `docs/bateria.md` | Revisión de contenido | OK |
+| I8-004 | 2026-11-21 19:35 | verificación | Suite completa y compilación | `tests/`, `modules/bateria.py` | `pytest -q` y `compileall` | 151 aprobadas, 2 omitidas |
+| I8-005 | 2026-11-21 19:40 | cambio | Referencias en README y guía de despliegue | `README.md`, `docs/despliegue.md` | Revisión | OK |
+
+## Verificación ejecutada
+
+```text
+$ .venv/bin/python -m pytest -q tests/test_bateria.py
+8 passed
+
+$ .venv/bin/python -m pytest -q
+151 passed, 2 skipped
+
+$ .venv/bin/python -m compileall -q . -x '/\.venv/'
+compileall OK
+
+$ bash -n scripts/bateria.sh
+OK
+```
+
+Cobertura funcional verificada:
+
+- Decisión encender/apagar/mantener según porcentaje.
+- Corte por temperatura máxima.
+- Estado persistente para no repetir órdenes.
+- Modo `--dry-run` y método GET/POST.
+- Parsing del archivo `bateria.env`.
+- Validación de umbrales inválidos.
+
+## Decisiones y observaciones
+
+- **Primero LineageOS:** revisar Ajustes → Batería → Control de carga / Charging control → Límite. Si existe y funciona, usar 80% sin instalar nada.
+- **Sin root:** Android no permite que una app corte la carga; la alternativa segura es una toma inteligente con API HTTP local (Shelly/Tasmota) y Termux:API.
+- **Root:** Battery Charge Limit/ACC es una alternativa avanzada, dependiente del dispositivo; no es la opción por defecto.
+- **Umbrales:** 40/80 por defecto; 50/80 reduce aún más el estrés de la batería.
+- **Termux:API:** debe instalarse desde el mismo origen que Termux (F-Droid o GitHub) y el paquete `termux-api`.
+- **Temperatura:** `BATERIA_TEMP_MAX` es opcional; si se supera, se corta la carga.
+- **Red:** la toma y el teléfono deben estar en la misma red y con IP estable.
+
+## Archivos entregados
+
+- `modules/bateria.py`.
+- `scripts/bateria.py`, `scripts/bateria.sh`.
+- `tests/test_bateria.py`.
+- `docs/bateria.md`.
+- Referencias en `README.md` y `docs/despliegue.md`.
+
+## Mini informe de checkpoint C8
+
+- **Objetivo:** ofrecer una forma práctica de mantener la batería en un rango saludable.
+- **Construido:** script de control de toma inteligente, guía de configuración y diagnóstico, y opción nativa de LineageOS.
+- **Verificación:** 151 pruebas aprobadas, 2 omitidas; `compileall` y `bash -n` OK.
+- **Pendientes:** probar en el dispositivo con Termux:API y la toma inteligente (o configurar el límite nativo de LineageOS).
+- **Estado:** PENDIENTE DE APROBACIÓN.
+
+---
+
 ## Historial de checkpoints
 
 | Checkpoint | Instancia | Fecha | Estado | Observaciones |
@@ -705,3 +777,4 @@ Cobertura funcional verificada:
 | C5 | 5 | 2026-11-20 | APROBADA | Prueba real desde Telegram satisfactoria; scripts y guía listos |
 | C6 | 6 | 2026-11-21 | APROBADA | REST/httpx instalado y funcionando en Android/Termux |
 | C7 | 7 | 2026-11-21 | PENDIENTE DE OK | 143 pruebas aprobadas; ahorro avanzado y borrado de alertas |
+| C8 | 8 | 2026-11-21 | PENDIENTE DE OK | 151 pruebas aprobadas; guía y script de control de batería |

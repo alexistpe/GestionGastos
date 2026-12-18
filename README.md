@@ -219,6 +219,8 @@ El respaldo diario se configura con cron y el script incluido:
 
 La guía completa de instalación, operación, respaldo, restauración y diagnóstico está en [`Desarrollo/docs/despliegue.md`](Desarrollo/docs/despliegue.md).
 
+Para cuidar la batería del teléfono, [`Desarrollo/docs/bateria.md`](Desarrollo/docs/bateria.md) explica cómo usar el control de carga de LineageOS o una toma inteligente con Termux:API y el script `scripts/bateria.sh`.
+
 ## Estado del proyecto
 
 El desarrollo se organiza en **instancias** con puntos de control. La bitácora completa está en [`Desarrollo/documentacion.md`](Desarrollo/documentacion.md).
@@ -233,8 +235,9 @@ El desarrollo se organiza en **instancias** con puntos de control. La bitácora 
 | 5 | Despliegue y operación | Aprobada (prueba real desde Telegram satisfactoria) |
 | 6 | Despliegue en dispositivo y transferencia | Aprobada (bot instalado y funcionando en Android/Termux) |
 | 7 | Ahorro avanzado, saldo inicial y borrado de alertas | Pendiente de OK |
+| 8 | Control de carga de batería | Pendiente de OK |
 
-El bot ya está instalado y funcionando en el dispositivo Android. La suite actual tiene **143 pruebas mock + 2 de integración real** con Gemini. La guía de actualización y respaldo está en [`Desarrollo/docs/despliegue.md`](Desarrollo/docs/despliegue.md).
+El bot ya está instalado y funcionando en el dispositivo Android. La suite actual tiene **151 pruebas mock + 2 de integración real** con Gemini. La guía de actualización y respaldo está en [`Desarrollo/docs/despliegue.md`](Desarrollo/docs/despliegue.md); el control de batería está en [`Desarrollo/docs/bateria.md`](Desarrollo/docs/bateria.md).
 
 ## Documentación
 
@@ -242,4 +245,5 @@ El bot ya está instalado y funcionando en el dispositivo Android. La suite actu
 - [`Desarrollo/docs/decisiones-arquitectura.md`](Desarrollo/docs/decisiones-arquitectura.md): detalle técnico de las decisiones.
 - [`Desarrollo/docs/comandos.md`](Desarrollo/docs/comandos.md): guía de uso del bot.
 - [`Desarrollo/docs/despliegue.md`](Desarrollo/docs/despliegue.md): instalación, operación y respaldo en Termux.
+- [`Desarrollo/docs/bateria.md`](Desarrollo/docs/bateria.md): control de carga y cuidado de la batería del teléfono.
 - [`Diseño/`](Diseño/): documentos de diseño, MODP, CDU, DTE y SPEC original.
